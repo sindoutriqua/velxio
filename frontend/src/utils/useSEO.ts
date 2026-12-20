@@ -28,7 +28,7 @@ function qs(selector: string): HTMLMetaElement | null {
  */
 function withTrailingSlash(u: string): string {
   try {
-    const parsed = new URL(u, 'https://velxio.dev');
+    const parsed = new URL(u, 'https://sim.serialflow.io');
     if (!parsed.pathname.endsWith('/')) parsed.pathname += '/';
     return parsed.toString();
   } catch {
@@ -36,7 +36,7 @@ function withTrailingSlash(u: string): string {
   }
 }
 
-const DOMAIN = 'https://velxio.dev';
+const DOMAIN = 'https://sim.serialflow.io';
 const HREFLANG_ATTR = 'data-seo-hreflang';
 /** On the structured data of the page: this hook's, and the prerender's copy of it. */
 const PAGE_DATA_ATTR = 'data-seo-page';

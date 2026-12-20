@@ -4,7 +4,7 @@
  * can be tested without a build (src/__tests__/seo-html.test.ts).
  */
 
-const DOMAIN = 'https://velxio.dev';
+const DOMAIN = 'https://sim.serialflow.io';
 
 // nginx serves each prerendered route as `<route>/index.html` and
 // 301-redirects the slash-less URL to add the trailing slash. Canonical +

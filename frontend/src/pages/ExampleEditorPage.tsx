@@ -31,7 +31,7 @@ import { AppHeader } from '../components/layout/AppHeader';
 import { useSEO } from '../utils/useSEO';
 import { starterBoard, starterTitle, starterDescription } from '../data/starters';
 
-const DOMAIN = 'https://velxio.dev';
+const DOMAIN = 'https://sim.serialflow.io';
 
 export const ExampleEditorPage: React.FC = () => {
   // Re-render when the pro overlay registers late examples (dynamic import).
