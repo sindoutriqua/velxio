@@ -1,7 +1,10 @@
 import logging
+import os
 import sys
 import asyncio
 from contextlib import asynccontextmanager
+
+AVR_ONLY = os.environ.get("VELXIO_AVR_ONLY", "1").strip().lower() not in ("0", "false", "no")
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s %(name)s: %(message)s')
 
@@ -14,7 +17,7 @@ from fastapi.responses import JSONResponse
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import compile, compile_chip, compile_rom, flash, intellisense, libraries, micropython_libs
+from app.api.routes import compile, intellisense, libraries
 from app.core.config import settings
 from app.core.hooks import run_lifespan_startup
 from app.core.hooks import health_detail, health_probe
@@ -53,15 +56,15 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Arduino Emulator API",
-    description="Compilation and project management API",
+    title="SerialFlow AVR Simulator API" if AVR_ONLY else "Arduino Emulator API",
+    description="AVR Arduino compilation API (based on Velxio AGPLv3)" if AVR_ONLY else "Compilation and project management API",
     version="1.0.0",
     lifespan=lifespan,
     # Moved from /docs to /api/docs so the frontend /docs/* documentation
     # routes are served by the React SPA without any nginx conflict.
-    docs_url="/api/docs",
-    redoc_url="/api/redoc",
-    openapi_url="/api/openapi.json",
+    docs_url=None if AVR_ONLY else "/api/docs",
+    redoc_url=None if AVR_ONLY else "/api/redoc",
+    openapi_url=None if AVR_ONLY else "/api/openapi.json",
 )
 
 # CORS — local Vite dev, the prod web origin, AND the Velxio Desktop
@@ -81,54 +84,35 @@ app.add_middleware(
         "http://localhost:5173",
         "http://localhost:5174",
         "http://localhost:5175",
+        "https://sim.serialflow.io",
+        "https://serialflow.io",
         "tauri://localhost",
         "http://tauri.localhost",
         "https://tauri.localhost",
         settings.FRONTEND_URL,
     ],
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"] if AVR_ONLY else ["*"],
     allow_headers=["*"],
 )
 
 # Include routers
 app.include_router(compile.router, prefix="/api/compile", tags=["compilation"])
-app.include_router(compile_chip.router, prefix="/api/compile-chip", tags=["custom-chips"])
-app.include_router(compile_rom.router, prefix="/api/compile-rom", tags=["custom-chips"])
 app.include_router(libraries.router, prefix="/api/libraries", tags=["libraries"])
-# MicroPython libraries (issue #214): resolves the official micropython-lib
-# index into .py files the frontend writes into the board's workspace.
-app.include_router(
-    micropython_libs.router, prefix="/api/micropython-libs", tags=["micropython-libraries"]
-)
 app.include_router(intellisense.router, prefix="/api/intellisense", tags=["intellisense"])
-# Hardware flash: subprocesses arduino-cli upload to write a compiled
-# sketch to a real USB-attached board. Desktop-only in practice (the
-# web build has no access to local serial ports without WebSerial),
-# but the route lives in OSS so self-hosters with a sidecar reach
-# get it too.
-app.include_router(flash.router, prefix="/api/flash", tags=["flash"])
 
-# Auth / projects / admin / metrics routers used to be wired up here, gated
-# on the auth/DB stack being importable. Phase 2 of the OSS split moved
-# them out of upstream entirely — they now live under the private overlay's
-# pro/backend/app/api/routes/ and are registered by register_pro(app)
-# below. The OSS image carries none of them: anonymous, stateless.
+if not AVR_ONLY:
+    from app.api.routes import compile_chip, compile_rom, flash, iot_gateway, micropython_libs, news, simulation
 
-# WebSockets
-from app.api.routes import simulation
-app.include_router(simulation.router, prefix="/api/simulation", tags=["simulation"])
-
-# IoT Gateway — HTTP proxy for ESP32 web servers
-from app.api.routes import iot_gateway
-app.include_router(iot_gateway.router, prefix="/api/gateway", tags=["iot-gateway"])
-
-# Product news ("What's New" modal) — cached proxy of velxio.dev's public
-# feed so self-hosted users get product news without their browsers ever
-# leaving this server. Anonymous, no identifiers sent; opt out with
-# VELXIO_NEWS=off (an offline host just serves an empty feed).
-from app.api.routes import news
-app.include_router(news.router, prefix="/api/news", tags=["news"])
+    app.include_router(compile_chip.router, prefix="/api/compile-chip", tags=["custom-chips"])
+    app.include_router(compile_rom.router, prefix="/api/compile-rom", tags=["custom-chips"])
+    app.include_router(
+        micropython_libs.router, prefix="/api/micropython-libs", tags=["micropython-libraries"]
+    )
+    app.include_router(flash.router, prefix="/api/flash", tags=["flash"])
+    app.include_router(simulation.router, prefix="/api/simulation", tags=["simulation"])
+    app.include_router(iot_gateway.router, prefix="/api/gateway", tags=["iot-gateway"])
+    app.include_router(news.router, prefix="/api/news", tags=["news"])
 
 # Optional pro extension. The `app.pro` package only exists in private builds
 # (overlaid at Docker build time by an external repo) — its absence in the

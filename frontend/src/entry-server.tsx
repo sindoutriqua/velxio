@@ -23,6 +23,7 @@ import { SEO_ROUTES } from './seoRoutes';
 
 // ── SEO page components ─────────────────────────────────────────────────────
 import { exampleProjects } from './data/examples';
+import { galleryExamples } from './lib/galleryExampleFilter';
 import { ExamplesStaticIndex } from './pages/ExamplesStaticIndex';
 import { ExampleDetailPage } from './pages/ExampleDetailPage';
 import { ImageToCodePage } from './pages/ImageToCodePage';
@@ -161,11 +162,11 @@ export function render(path: string, locale: Locale = DEFAULT_LOCALE): { html: s
  * Returns all example routes to prerender, one per example project.
  */
 export function getPrerenderedExampleRoutes() {
-  return exampleProjects.map((e) => ({
+  return galleryExamples(exampleProjects).map((e) => ({
     path: `/examples/${e.id}`,
     title: exampleSeoTitle(e),
     description: exampleSeoDescription(e, !exampleBoardKinds(e).some(isProBoardKind)),
-    url: `https://velxio.dev/examples/${e.id}`,
+    url: `https://sim.serialflow.io/examples/${e.id}`,
     image: e.thumbnail ?? exampleThumbUrl(e.id),
   }));
 }

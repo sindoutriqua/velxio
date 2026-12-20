@@ -4,128 +4,76 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- What any copy of the app is. scripts/prerender-seo.mjs writes each
-         page's own title, description, canonical and share tags over these. -->
-    <title>Velxio: Arduino, ESP32 and circuit simulator</title>
-    <meta name="description" content="Velxio is an open-source electronics simulator that runs in the browser: wire the circuit, write the code and press Run. Arduino, ESP32, Raspberry Pi Pico and SPICE analog parts on one canvas." />
-    <meta name="author" content="David Montero Crespo" />
+    <title>SerialFlow AVR Simulator — Free Online Arduino Uno, Nano &amp; Mega Emulator</title>
+    <meta name="description" content="Write, compile, and simulate Arduino Uno, Nano, and Mega 2560 sketches directly in your browser. Free open-source AVR emulator powered by Velxio (AGPLv3) with one-tap handoff to SerialFlow IDE on Android." />
+    <meta name="author" content="SerialFlow" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 
-    <!-- ═══════════════════════════════════════════════
-         GOOGLE ANALYTICS 4
-         The Measurement ID below is velxio.dev's, so the tag only loads on
-         velxio.dev hostnames (plus the Velxio Desktop shell). Self-hosted
-         copies of the app send nothing — swap in your own ID AND hostname
-         (analytics.google.com → Admin → Data Streams → Measurement ID) if you
-         want analytics on your deployment.
-    ═══════════════════════════════════════════════ -->
+    <!-- Google Analytics 4 (SerialFlow IO property, restricted to sim.serialflow.io) -->
     <script>
       (function () {
         var h = location.hostname;
-        if (h !== 'velxio.dev' && h !== 'www.velxio.dev' && h !== 'tauri.localhost') return;
+        if (h !== 'sim.serialflow.io') return;
         var s = document.createElement('script');
         s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HPD8HTV3TG';
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-6WZPFCH2HB';
         document.head.appendChild(s);
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         window.gtag = gtag;
         gtag('js', new Date());
-        gtag('config', 'G-HPD8HTV3TG');
+        gtag('config', 'G-6WZPFCH2HB');
       })();
     </script>
 
-    <!-- ═══════════════════════════════════════════════
-         OPEN GRAPH (Facebook, LinkedIn, WhatsApp, Telegram, Discord, Slack…)
-    ═══════════════════════════════════════════════ -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Velxio" />
-    <meta property="og:title" content="Velxio: Arduino, ESP32 and circuit simulator" />
-    <meta property="og:description" content="Wire the circuit, write the code and press Run. Arduino, ESP32, Raspberry Pi Pico and SPICE analog parts on one canvas, in the browser." />
-    <meta property="og:url" content="https://velxio.dev/" />
-    <meta property="og:image" content="https://velxio.dev/og-image.png" />
+    <meta property="og:site_name" content="SerialFlow AVR Simulator" />
+    <meta property="og:title" content="SerialFlow AVR Simulator — Free Online Arduino Uno, Nano &amp; Mega Emulator" />
+    <meta property="og:description" content="Simulate Arduino Uno, Nano, and Mega 2560 circuits directly in your browser, then flash physical boards offline on Android with SerialFlow IDE." />
+    <meta property="og:url" content="https://sim.serialflow.io/" />
+    <meta property="og:image" content="https://sim.serialflow.io/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Velxio: Arduino, ESP32 and circuit simulator" />
+    <meta property="og:image:alt" content="SerialFlow AVR Simulator" />
     <meta property="og:locale" content="en_US" />
 
-    <!-- ═══════════════════════════════════════════════
-         TWITTER / X CARD
-    ═══════════════════════════════════════════════ -->
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Velxio: Arduino, ESP32 and circuit simulator" />
-    <meta name="twitter:description" content="Wire the circuit, write the code and press Run. Arduino, ESP32, Raspberry Pi Pico and SPICE analog parts on one canvas, in the browser." />
-    <meta name="twitter:image" content="https://velxio.dev/og-image.png" />
-    <meta name="twitter:image:alt" content="Velxio: Arduino, ESP32 and circuit simulator" />
+    <meta name="twitter:site" content="@serialflow_io" />
+    <meta name="twitter:title" content="SerialFlow AVR Simulator — Online Arduino Uno, Nano &amp; Mega Emulator" />
+    <meta name="twitter:description" content="Simulate Arduino Uno, Nano, and Mega 2560 circuits in your browser, then flash real hardware offline on Android with SerialFlow IDE." />
+    <meta name="twitter:image" content="https://sim.serialflow.io/og-image.png" />
+    <meta name="twitter:image:alt" content="SerialFlow AVR Simulator" />
 
-    <!-- ═══════════════════════════════════════════════
-         THEME & APP
-    ═══════════════════════════════════════════════ -->
-    <meta name="theme-color" content="#007acc" />
+    <!-- Theme & App -->
+    <meta name="theme-color" content="#14151f" />
     <meta name="color-scheme" content="dark" />
-    <meta name="application-name" content="Velxio" />
+    <meta name="application-name" content="SerialFlow AVR Simulator" />
     <meta name="generator" content="Vite + React + FastAPI" />
 
-    <!-- ═══════════════════════════════════════════════
-         FAVICON — full set generated by scripts/generate-favicons.mjs
-    ═══════════════════════════════════════════════ -->
-    <!-- SVG: modern browsers (scales perfectly) -->
+    <!-- Favicons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- ICO: legacy browsers / Windows taskbar -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <!-- PNG fallbacks -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <!-- Apple devices (Safari, iOS home screen) -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-
-    <!-- ═══════════════════════════════════════════════
-         PWA / WEB APP MANIFEST
-    ═══════════════════════════════════════════════ -->
     <link rel="manifest" href="/manifest.webmanifest" />
 
-    <!-- ═══════════════════════════════════════════════
-         PRECONNECT (speed up external resources)
-    ═══════════════════════════════════════════════ -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="dns-prefetch" href="https://github.com" />
-    <link rel="dns-prefetch" href="https://discord.com" />
-
-    <!-- ═══════════════════════════════════════════════
-         WEBFONTS — self-hosted, preloaded
-    ═══════════════════════════════════════════════ -->
+    <!-- Self-hosted fonts -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter.var.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/JetBrainsMono.var.woff2" crossorigin />
   </head>
   <script>
-    /* Theme bootstrap — runs before the first paint so a light-mode reader
-       never gets a black flash (and a dark-mode reader never gets a white
-       one). Deliberately duplicated from src/lib/theme.ts rather than
-       imported: by the time a module has loaded, the page has painted.
-
-       Contract (shared with /blog/ and /docs/, same origin, same jar):
-         localStorage['velxio-theme'] = 'dark' | 'light' | 'system'
-         unset  ->  dark, whatever the OS says. See src/lib/theme.ts. */
     (function () {
       try {
         var read = function (k) {
-          try {
-            return localStorage.getItem(k);
-          } catch (e) {
-            return null;
-          }
+          try { return localStorage.getItem(k); } catch (e) { return null; }
         };
         var mode = read('velxio-theme');
         if (mode !== 'dark' && mode !== 'light' && mode !== 'system') {
-          /* First visit to the app, but the reader may have already picked a
-             theme on the docs portal or the blog. */
-          var sl = read('starlight-theme');
-          var blog = read('theme');
-          if (sl === 'auto') mode = 'system';
-          else if (sl === 'dark' || sl === 'light') mode = sl;
-          else if (blog === 'dark' || blog === 'light') mode = blog;
-          else mode = 'dark';
+          mode = 'dark';
         }
         var resolved = mode;
         if (mode === 'system') {
@@ -137,61 +85,33 @@
         document.documentElement.setAttribute('data-theme', resolved);
         document.documentElement.style.colorScheme = resolved;
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', resolved === 'light' ? '#f5f5f7' : '#0a0a0c');
+        if (m) m.setAttribute('content', resolved === 'light' ? '#efefef' : '#14151f');
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'dark');
       }
     })();
   </script>
   <style>
-    /* Hide SEO fallback content instantly — React removes it on mount.
-       Crawlers ignore visibility:hidden and still index the text. */
     #root-seo { visibility: hidden; position: absolute; pointer-events: none; }
   </style>
-  <body style="margin:0;background:var(--color-bg-canvas,#0a0a0c);">
-    <script>
-      /* The desktop app's boot screen. Its local backend and Monaco take 3-8 s
-         on a cold launch, and without it the window is black. Built here and
-         only inside Tauri (`withGlobalTauri` injects __TAURI__ before any page
-         script runs): as markup it was the first text of every page for a
-         crawler, "Starting local backend...". main.tsx fades it out when React
-         has painted. Inline SVG and CSS, no request. */
-      if (window.__TAURI__) {
-        document.body.insertAdjacentHTML(
-          'afterbegin',
-          '<div id="velxio-splash" aria-hidden="true" style="display:flex;position:fixed;inset:0;z-index:2147483647;background:linear-gradient(160deg,#0d1117 0%,#161b22 50%,#0d1117 100%);color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;align-items:center;justify-content:center;flex-direction:column;gap:24px;">' +
-            '<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 18px rgba(88,166,255,0.35));">' +
-            '<rect x="5" y="5" width="14" height="14" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect>' +
-            '<path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"></path></svg>' +
-            '<div style="font-size:32px;font-weight:600;letter-spacing:0.5px;">Velxio</div>' +
-            '<div style="font-size:14px;color:#8b949e;max-width:340px;text-align:center;line-height:1.5;">Offline Arduino, RP2040 &amp; ESP32 simulator</div>' +
-            '<div style="width:32px;height:32px;border:3px solid rgba(88,166,255,0.18);border-top-color:#58a6ff;border-radius:50%;animation:velxio-spin 0.9s linear infinite;margin-top:8px;"></div>' +
-            '<div style="position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:11px;color:#484f58;">Starting local backend\u2026</div>' +
-            '<style>@keyframes velxio-spin{to{transform:rotate(360deg)}}</style></div>',
-        );
-      }
-    </script>
+  <body style="margin:0;background:var(--color-bg-canvas,#14151f);">
     <div id="root"></div>
-    <!--
-      What a reader without JavaScript gets. The prerender replaces it with the
-      page's own content; App.tsx removes it when React mounts.
-    -->
     <div id="root-seo" aria-hidden="true">
       <main>
-        <h1>Velxio: Arduino, ESP32 and circuit simulator</h1>
+        <h1>SerialFlow AVR Simulator: Online Arduino Uno, Nano &amp; Mega Emulator</h1>
         <p>
-          Velxio is an open-source electronics simulator that runs in the browser. Wire the circuit on a canvas, write
-          the code and press Run: the program runs on an emulated chip and the analog parts around it are solved with
-          SPICE.
+          Free browser-based Arduino AVR simulator powered by open-source Velxio (AGPLv3) and avr8js.
+          Wire circuits, write Arduino C++, run real ATmega328P/ATmega2560 emulation, and open sketches
+          in SerialFlow IDE on Android to flash real hardware offline over USB OTG.
         </p>
         <ul>
-          <li><a href="/editor/">Open the editor</a></li>
-          <li><a href="/examples/">Browse the examples</a></li>
-          <li><a href="https://github.com/davidmonterocrespo24/velxio">Source code on GitHub</a></li>
+          <li><a href="/editor/">Open the AVR simulator</a></li>
+          <li><a href="/examples/">Browse AVR examples</a></li>
+          <li><a href="https://serialflow.io/en/ide/">SerialFlow IDE for Android</a></li>
+          <li><a href="https://github.com/sindoutriqua/velxio">Open-source code (AGPLv3)</a></li>
         </ul>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>
-
   </body>
 </html>

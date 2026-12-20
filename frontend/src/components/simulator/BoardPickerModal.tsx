@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { BoardKind } from '../../types/board';
 import { BOARD_KIND_LABELS } from '../../types/board';
+import { buildIdeLandingUrl, trackSimulatorEvent } from '../../lib/serialflowConfig';
 
 /** Neutral chip glyph for overlay-registered boards without a bespoke icon. */
 const PRO_FALLBACK_ICON = (
@@ -51,15 +52,6 @@ const BOARDS: BoardKind[] = [
   'arduino-uno',
   'arduino-nano',
   'arduino-mega',
-  'raspberry-pi-pico',
-  'raspberry-pi-3',
-  'raspberry-pi-4',
-  'raspberry-pi-5',
-  'esp32',
-  'esp32-s3',
-  'esp32-c3',
-  'stm32-bluepill',
-  'stm32-blackpill',
 ];
 
 export const BoardPickerModal = ({ isOpen, onClose, onSelectBoard }: BoardPickerModalProps) => {
@@ -140,6 +132,43 @@ export const BoardPickerModal = ({ isOpen, onClose, onSelectBoard }: BoardPicker
               </div>
             </button>
           ))}
+        </div>
+
+        <div
+          style={{
+            marginTop: 14,
+            padding: '10px 12px',
+            borderRadius: 6,
+            border: '1px solid var(--wb-7)',
+            background: 'var(--wb-3)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 6,
+          }}
+        >
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--wb-12)' }}>
+            Need ESP32, RP2040, UNO R4, or nRF52?
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--wb-10)', lineHeight: 1.45 }}>
+            Compile 100% offline and flash physical boards via USB OTG or Wi-Fi ArduinoOTA on Android.
+          </div>
+          <div>
+            <a
+              href={buildIdeLandingUrl(navigator.language, 'board_picker')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackSimulatorEvent('sim_ide_cta_click', { source: 'board_picker' })}
+              style={{
+                display: 'inline-block',
+                fontSize: 11,
+                fontWeight: 600,
+                color: '#DA291C',
+                textDecoration: 'none',
+              }}
+            >
+              Open SerialFlow IDE ↗
+            </a>
+          </div>
         </div>
 
         <button

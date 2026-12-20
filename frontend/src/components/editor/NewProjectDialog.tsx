@@ -36,6 +36,7 @@ import { loadExample } from '../../utils/loadExample';
 import type { ExampleProject } from '../../data/examples';
 import { ExampleThumbnail } from '../examples/ExampleThumbnail';
 import { trackSelectBoard } from '../../utils/analytics';
+import { buildIdeLandingUrl, trackSimulatorEvent } from '../../lib/serialflowConfig';
 import './NewProjectDialog.css';
 
 interface NewProjectDialogProps {
@@ -238,84 +239,15 @@ export interface StarterSection {
  * when the private overlay mounted — an OSS build simply doesn't show those
  * cards, and a section left with no entries is not rendered at all.
  */
-export function buildStarterSections(defs: ProBoardDef[]): StarterSection[] {
+export function buildStarterSections(_defs: ProBoardDef[]): StarterSection[] {
   const oss = (k: BoardKind) => ({ kind: k as string, blurb: BOARD_BLURBS[k] ?? '' });
-  const pro = (k: string) => {
-    const d = defs.find((x) => x.kind === k);
-    return d ? [{ kind: d.kind, blurb: d.description }] : [];
-  };
   return [
     {
-      title: 'Arduino',
+      title: 'Arduino AVR (Browser Emulation)',
       entries: [
         oss('arduino-uno'),
-        oss('arduino-mega'),
         oss('arduino-nano'),
-        oss('arduino-nano-esp32'),
-      ],
-    },
-    // One card per ESP32 chip generation, XIAO variant preferred where
-    // Seeed makes one: classic → DevKit V1, S3/C3 → XIAO, C6 → XIAO (overlay).
-    // The S3 Sense sits here next to its sibling — a separate Seeed section
-    // would repeat a brand this section already carries (operator call,
-    // 2026-08-28).
-    {
-      title: 'ESP32',
-      entries: [
-        oss('esp32'),
-        oss('esp32-cam'),
-        oss('xiao-esp32-s3'),
-        ...pro('xiao-esp32s3-sense'),
-        oss('xiao-esp32-c3'),
-        ...pro('xiao-esp32c6'),
-      ],
-    },
-    // M5Stack all-in-ones (overlay): ahead of STM32 by operator request —
-    // they run on Free and are a friendlier first pick than the Pro-gated
-    // STM32 family. Cardputer first, then the Core.
-    { title: 'M5Stack', entries: [...pro('cardputer-adv'), ...pro('m5stack-core')] },
-    // Hardware partners (overlay kinds, same shape as M5Stack): each section
-    // lists only the boards the overlay actually registered, so an OSS build
-    // and launch-embargoed items simply render nothing. Seeed gets no section
-    // of its own — its boards live in the chip-family sections above.
-    { title: 'DFRobot', entries: [...pro('unihiker-m10')] },
-    {
-      title: 'Pimoroni',
-      entries: [
-        ...pro('pimoroni-pico-plus-2w'),
-        ...pro('badger-2350'),
-        ...pro('stellar-unicorn'),
-      ],
-    },
-    {
-      title: 'Espressif',
-      entries: [
-        ...pro('esp32-c3-lcdkit'),
-        ...pro('esp32-s3-eye'),
-        ...pro('esp-vocat'),
-        ...pro('esp32-p4'),
-        ...pro('esp32-p4-preview'),
-        ...pro('esp-sensairshuttle'),
-      ],
-    },
-    // The open boards, then any STM32 board the overlay registered.
-    {
-      title: 'STM32',
-      entries: [
-        ...STM32_BOARDS.map(oss),
-        ...defs
-          .filter((d) => isStm32BoardKind(d.kind))
-          .map((d) => ({ kind: d.kind, blurb: d.description })),
-      ],
-    },
-    {
-      title: 'Raspberry Pi',
-      entries: [
-        oss('raspberry-pi-pico'),
-        ...pro('xiao-rp2040'),
-        oss('raspberry-pi-3'),
-        oss('raspberry-pi-4'),
-        oss('raspberry-pi-5'),
+        oss('arduino-mega'),
       ],
     },
   ];
@@ -433,6 +365,47 @@ export const NewProjectDialog: React.FC<NewProjectDialogProps> = ({ isOpen, onCl
               </React.Fragment>
             ),
           )}
+          <div
+            style={{
+              marginTop: 18,
+              padding: '12px 14px',
+              borderRadius: 8,
+              border: '1px solid var(--wb-7)',
+              background: 'var(--wb-3)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flex: 1 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--wb-12)', letterSpacing: '0.02em' }}>
+                ESP32 · ESP32-S3 · ESP32-C3 · RP2040 · UNO R4 · nRF52
+              </span>
+              <span style={{ fontSize: 12, color: 'var(--wb-10)', lineHeight: 1.4 }}>
+                Compile 100% offline and flash physical boards over USB OTG or Wi-Fi ArduinoOTA on Android with SerialFlow IDE.
+              </span>
+            </div>
+            <a
+              href={buildIdeLandingUrl(getLocaleFromPath(window.location.pathname), 'starter_dialog')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackSimulatorEvent('sim_ide_cta_click', { source: 'starter_dialog' })}
+              style={{
+                background: '#DA291C',
+                color: '#ffffff',
+                padding: '7px 12px',
+                borderRadius: 4,
+                fontSize: 12,
+                fontWeight: 600,
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              SerialFlow IDE ↗
+            </a>
+          </div>
         </div>
 
         <div className="new-project-foot">

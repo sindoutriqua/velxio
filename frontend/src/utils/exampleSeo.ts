@@ -11,7 +11,7 @@
 import type { ExampleProject } from '../data/examples';
 import { boardKindLabel, exampleBoardKinds, exampleBoardLabel } from './exampleFacts';
 
-const SITE = ' | Velxio';
+const SITE = ' | SerialFlow AVR Simulator';
 /** What fits in a result before it is cut, the site's name aside. */
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 158;

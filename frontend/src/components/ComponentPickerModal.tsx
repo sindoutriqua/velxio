@@ -138,7 +138,7 @@ const UNSIMULATED_BOARD_SHELLS = new Set(['nano-rp2040-connect', 'esp32-devkit-v
  * here would only confuse. Metadata registration stays mandatory — the
  * canvas renders null for unknown metadataIds — hiding happens HERE only.
  */
-const GESTURE_ONLY_COMPONENTS = new Set(['junction']);
+const GESTURE_ONLY_COMPONENTS = new Set(['junction', 'custom-chip']);
 
 // ── Recently used ───────────────────────────────────────────────────────────
 // In an editor the same handful of parts get placed over and over, so the
@@ -228,33 +228,6 @@ const ALL_BOARDS: BoardKind[] = [
   'arduino-uno',
   'arduino-nano',
   'arduino-mega',
-  'raspberry-pi-pico',
-  'pi-pico-w',
-  'raspberry-pi-zero',
-  'raspberry-pi-1',
-  'raspberry-pi-2',
-  'raspberry-pi-3',
-  'raspberry-pi-4',
-  'raspberry-pi-5',
-  'esp32',
-  'esp32-devkit-c-v4',
-  'esp32-cam',
-  'wemos-lolin32-lite',
-  'esp32-s3',
-  'xiao-esp32-s3',
-  'arduino-nano-esp32',
-  'esp32-c3',
-  'xiao-esp32-c3',
-  'aitewinrobot-esp32c3-supermini',
-  'stm32-bluepill',
-  'stm32-blackpill',
-  'stm32-bluepill-f103cb',
-  'stm32-blackpill-f401',
-  'stm32-f4-discovery',
-  'stm32-olimex-h405',
-  'stm32-netduino-plus2',
-  'stm32-netduino2',
-  'attiny85',
 ];
 
 export const ComponentPickerModal: React.FC<ComponentPickerModalProps> = ({

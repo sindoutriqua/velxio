@@ -493,6 +493,9 @@ class ArduinoCLIService:
 
     def _ensure_board_urls(self):
         """Register additional board-manager URLs in arduino-cli config."""
+        if os.environ.get("VELXIO_AVR_ONLY", "1").strip().lower() not in ("0", "false", "no"):
+            self._registered_urls = set()
+            return
         try:
             # Ensure config file exists (arduino-cli requires it for config add)
             result = subprocess.run(
@@ -983,15 +986,27 @@ class ArduinoCLIService:
                 print(f"Running command: {' '.join(cmd)}")
 
                 # Use subprocess.run in a thread for Windows compatibility
+                compile_timeout = int(os.environ.get("VELXIO_COMPILE_TIMEOUT_S", "30") or "30")
+
                 def run_compile():
                     return subprocess.run(
                         cmd,
                         capture_output=True,
                         text=True,
                         env=compile_env,
+                        timeout=compile_timeout,
                     )
 
-                result = await asyncio.to_thread(run_compile)
+                try:
+                    result = await asyncio.to_thread(run_compile)
+                except subprocess.TimeoutExpired:
+                    _discard_sketch_build_cache(sketch_dir)
+                    return {
+                        "success": False,
+                        "error": f"Compilation timed out after {compile_timeout}s.",
+                        "stdout": "",
+                        "stderr": f"Compilation timed out after {compile_timeout}s.",
+                    }
                 _discard_sketch_build_cache(sketch_dir)
                 if build_notes:
                     result.stdout = "\n".join(build_notes) + "\n" + (result.stdout or "")

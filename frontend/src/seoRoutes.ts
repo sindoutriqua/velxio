@@ -16,7 +16,7 @@
 // keep PRO_SEO_ROUTES and OSS_SEO_ROUTES literal arrays.
 import { PRO_SEO_ROUTES } from '@pro/seoRoutes';
 
-const DOMAIN = 'https://velxio.dev';
+const DOMAIN = 'https://sim.serialflow.io';
 
 export interface SeoMeta {
   title: string;
@@ -53,9 +53,9 @@ const OSS_SEO_ROUTES: SeoRoute[] = [
     // with the homepage head, and Google indexed /editor AND /editor/ as
     // two pages with different impressions.
     seoMeta: {
-      title: 'Online Editor for Arduino, ESP32 and Raspberry Pi Pico | Velxio',
+      title: 'Online Arduino AVR Simulator (Uno, Nano & Mega) | SerialFlow',
       description:
-        'Write, compile and simulate Arduino, ESP32 and Raspberry Pi Pico code in your browser, wired to a live circuit with SPICE analog parts. Open source.',
+        'Write, compile, and simulate Arduino Uno, Nano, and Mega 2560 sketches directly in your browser. Free open-source AVR emulator powered by Velxio (AGPLv3).',
       url: `${DOMAIN}/editor`,
     },
   },
@@ -64,9 +64,9 @@ const OSS_SEO_ROUTES: SeoRoute[] = [
     priority: 0.8,
     changefreq: 'weekly',
     seoMeta: {
-      title: 'Arduino and ESP32 Examples You Can Run | Velxio',
+      title: 'Arduino AVR Examples You Can Run Online | SerialFlow Simulator',
       description:
-        'Arduino, ESP32, Raspberry Pi Pico and analog circuit examples with their wiring and code. Open one and press Run: it works in the browser.',
+        'Ready-to-run Arduino Uno, Nano, and Mega circuit examples with wiring and code. Simulate free in your browser or flash to real hardware with SerialFlow IDE.',
       url: `${DOMAIN}/examples`,
     },
   },
@@ -75,7 +75,7 @@ const OSS_SEO_ROUTES: SeoRoute[] = [
     priority: 0.7,
     changefreq: 'monthly',
     seoMeta: {
-      title: 'Image to C Array Converter for OLED Displays (SSD1306) | Velxio',
+      title: 'Image to C Array Converter for OLED Displays (SSD1306) | SerialFlow',
       description:
         'Free image2cpp-style converter: drop a picture and get a monochrome C byte array for SSD1306 and other 1-bit OLEDs, previewed live on a simulated 128x64 panel.',
       url: `${DOMAIN}/tools/image-to-code`,

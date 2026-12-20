@@ -26,6 +26,7 @@ import {
   type ExampleProject,
 } from '../data/examples';
 import { AppHeader } from '../components/layout/AppHeader';
+import { OpenInSerialFlowIdeButton } from '../components/layout/SerialFlowIdeModal';
 import { ExampleLink } from '../components/examples/ExampleLink';
 import { ExampleThumbnail } from '../components/examples/ExampleThumbnail';
 import registry from '../services/ComponentRegistry';
@@ -48,7 +49,7 @@ import { exampleThumbUrl } from '../utils/exampleThumbUrl';
 import { useSEO } from '../utils/useSEO';
 import './ExampleDetailPage.css';
 
-const DOMAIN = 'https://velxio.dev';
+const DOMAIN = 'https://sim.serialflow.io';
 
 /** Lines of source the page shows; the simulator has the rest. */
 const CODE_LINES_MAX = 320;
@@ -127,7 +128,7 @@ const NotFound: React.FC<{ id: string }> = ({ id }) => {
   const { t } = useTranslation();
   const localize = useLocalizedHref();
   useSEO({
-    title: 'Example not found | Velxio',
+    title: 'Example not found | SerialFlow AVR Simulator',
     description: 'This example was not found.',
     url: `${DOMAIN}/examples/${id}`,
     noindex: true,
@@ -210,7 +211,7 @@ const Detail: React.FC<{ example: ExampleProject }> = ({ example }) => {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Velxio', item: `${DOMAIN}/` },
+        { '@type': 'ListItem', position: 1, name: 'SerialFlow AVR Simulator', item: `${DOMAIN}/` },
         { '@type': 'ListItem', position: 2, name: 'Examples', item: `${DOMAIN}/examples/` },
         { '@type': 'ListItem', position: 3, name, item: `${DOMAIN}/examples/${example.id}/` },
       ],
@@ -234,7 +235,7 @@ const Detail: React.FC<{ example: ExampleProject }> = ({ example }) => {
     <PageFrame>
       <main className="exd-main">
         <nav className="exd-breadcrumb" aria-label="Breadcrumb">
-          <Link to={localize('/')}>Velxio</Link>
+          <Link to={localize('/')}>SerialFlow AVR</Link>
           {' / '}
           <Link to={localize('/examples/')}>{t('examples.detail.examples')}</Link>
           {' / '}
@@ -270,6 +271,14 @@ const Detail: React.FC<{ example: ExampleProject }> = ({ example }) => {
               <PlayIcon />
               {t('examples.detail.open')}
             </Link>
+            <OpenInSerialFlowIdeButton
+              boardKind={example.boards?.[0]?.boardKind ?? example.boardType ?? 'arduino-uno'}
+              exampleId={example.id}
+              sketchName={example.id}
+              sketchCode={source.shown[0]?.content ?? example.code}
+              source="example_detail"
+              variant="secondary"
+            />
             <span className="exd-note">{t('examples.detail.noInstall')}</span>
           </div>
 

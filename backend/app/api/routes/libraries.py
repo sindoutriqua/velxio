@@ -1,3 +1,4 @@
+import os
 from fastapi.responses import JSONResponse
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -5,6 +6,12 @@ from app.api.routes.compile import arduino_cli
 from app.core.hooks import uninstall_library as overlay_uninstall_library, get_current_user_id, warm_library
 
 router = APIRouter()
+
+_AVR_ONLY = os.environ.get("VELXIO_AVR_ONLY", "1").strip().lower() not in ("0", "false", "no")
+_READONLY_LIB_MSG = (
+    "Library installation is disabled on this public AVR web simulator. "
+    "Use SerialFlow IDE on Android for full local Library Manager and offline builds."
+)
 
 class InstallLibraryRequest(BaseModel):
     name: str
@@ -51,6 +58,11 @@ async def install_library(
     self-host) it falls back to the legacy arduino-cli global install.
     """
     try:
+        if _AVR_ONLY:
+            return JSONResponse(
+                status_code=403,
+                content=InstallResponse(success=False, error=_READONLY_LIB_MSG).model_dump(),
+            )
         # P2.1 — prefer warming the content-addressed cache (no global write).
         warmed = await warm_library(request.name, request.version, requester_id)
         if warmed is not None:
@@ -115,6 +127,11 @@ async def uninstall_library(
     stays a deployment decision made by the overlay, not a hard 401 here.
     """
     try:
+        if _AVR_ONLY:
+            return JSONResponse(
+                status_code=403,
+                content=UninstallResponse(success=False, error=_READONLY_LIB_MSG).model_dump(),
+            )
         if not _uninstall_allowed(requester_id):
             return UninstallResponse(
                 success=False,

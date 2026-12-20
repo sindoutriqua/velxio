@@ -1,0 +1,36 @@
+services:
+  sim:
+    build:
+      context: .
+      dockerfile: Dockerfile.avr
+    container_name: serialflow-sim
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8089:80"
+    environment:
+      - TZ=Asia/Shanghai
+      - VELXIO_AVR_ONLY=1
+      - VELXIO_NEWS=off
+      - VELXIO_LIGHT_BUILD_SLOTS=2
+      - VELXIO_COMPILE_TIMEOUT_S=30
+      - VELXIO_ARTIFACT_CACHE=/var/lib/velxio-build/artifacts
+      - VELXIO_ARTIFACT_CACHE_MAX_ENTRIES=2000
+      - VELXIO_ARTIFACT_CACHE_MAX_BYTES=52428800
+    volumes:
+      - sim-artifacts:/var/lib/velxio-build
+    mem_limit: 768m
+    cpus: "1.4"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  sim-artifacts:

@@ -9,7 +9,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DOMAIN = 'https://velxio.dev';
+const DOMAIN = 'https://sim.serialflow.io';
 const TODAY = new Date().toISOString().slice(0, 10);
 
 // Extract top-level ExampleProject ids from examples.ts.
@@ -99,7 +99,9 @@ if (process.env.VITE_PRO_BUILD && process.env.PRO_OVERLAY_PATH) {
     if (typeof hook.sitemapExampleIds === 'function') sitemapExampleIds = hook.sitemapExampleIds;
   }
 }
-const listedExampleIds = sitemapExampleIds(exampleIds);
+// AVR-only sitemap: let prerender-seo.mjs populate filtered AVR example URLs
+// from the actual gallery filter instead of listing all non-AVR examples here.
+const listedExampleIds = [];
 
 const exampleUrls = listedExampleIds.map((id) => ({
   loc: `${DOMAIN}/examples/${id}`,

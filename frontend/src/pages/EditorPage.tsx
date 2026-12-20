@@ -22,8 +22,7 @@ import { Oscilloscope } from '../components/simulator/Oscilloscope';
 import { tradeHeight } from '../utils/panelSplit';
 import { AppHeader } from '../components/layout/AppHeader';
 import { triggerSaveAction } from '../lib/proSaveAction';
-import { GitHubStarBanner } from '../components/layout/GitHubStarBanner';
-import { NewsAnnouncer } from '../components/layout/NewsAnnouncer';
+import { OpenInSerialFlowIdeButton } from '../components/layout/SerialFlowIdeModal';
 import { useSimulatorStore } from '../store/useSimulatorStore';
 import { useEditorStore } from '../store/useEditorStore';
 import { useCompileLogsStore } from '../store/useCompileLogsStore';
@@ -95,6 +94,13 @@ export const EditorPage: React.FC = () => {
   const resizingRef = useRef(false);
   const serialMonitorOpen = useSimulatorStore((s) => s.serialMonitorOpen);
   const activeBoardId = useSimulatorStore((s) => s.activeBoardId);
+  const activeBoard = useSimulatorStore(
+    (s) => s.boards.find((b) => b.id === s.activeBoardId) ?? s.boards[0],
+  );
+  const activeSketchFile = useEditorStore(
+    (s) => s.files.find((f) => f.id === s.activeFileId) ?? s.files[0],
+  );
+  const currentProject = useProjectStore((s) => s.currentProject);
   const oscilloscopeOpen = useOscilloscopeStore((s) => s.open);
   const [consoleOpen, setConsoleOpen] = useState(false);
   // compileLogs live in a Zustand store so the velxio-pro agent overlay
@@ -161,13 +167,7 @@ export const EditorPage: React.FC = () => {
     if (!pristine) return;
     starterDialogShownThisLoad = true;
     clearWorkspaceForStarter();
-    let cancelled = false;
-    void whenNewsClear(2500).then(() => {
-      if (!cancelled) setShowNewProjectDialog(true);
-    });
-    return () => {
-      cancelled = true;
-    };
+    setShowNewProjectDialog(true);
   }, []);
 
   // ── GitHub star prompt (show twice at most, after 10 min in the editor) ────
@@ -621,6 +621,15 @@ export const EditorPage: React.FC = () => {
               setConsoleOpen={setConsoleOpen}
               compileLogs={compileLogs}
               setCompileLogs={setCompileLogs}
+              rightSlot={
+                <OpenInSerialFlowIdeButton
+                  boardKind={activeBoard?.boardKind}
+                  exampleId={currentProject?.slug ?? currentProject?.id ?? null}
+                  sketchName={activeSketchFile?.name ?? currentProject?.name ?? 'ArduinoSketch'}
+                  sketchCode={activeSketchFile?.content ?? null}
+                  source="desktop_toolbar"
+                />
+              }
             />
           </div>
           <div className="unified-toolbar-canvas" ref={setCanvasHeaderSlot} />
@@ -770,6 +779,15 @@ export const EditorPage: React.FC = () => {
                     setConsoleOpen={setConsoleOpen}
                     compileLogs={compileLogs}
                     setCompileLogs={setCompileLogs}
+                    rightSlot={
+                      <OpenInSerialFlowIdeButton
+                        boardKind={activeBoard?.boardKind}
+                        exampleId={currentProject?.slug ?? currentProject?.id ?? null}
+                        sketchName={activeSketchFile?.name ?? currentProject?.name ?? 'ArduinoSketch'}
+                        sketchCode={activeSketchFile?.content ?? null}
+                        source="mobile_toolbar"
+                      />
+                    }
                   />
                 </div>
               </div>
@@ -876,14 +894,6 @@ export const EditorPage: React.FC = () => {
         </div>
       </div>
 
-      {showStarBanner && (
-        <GitHubStarBanner
-          onClose={handleDismissStarBanner}
-          onStarClick={handleStarClick}
-          round={starRound}
-        />
-      )}
-      <NewsAnnouncer />
       <NewProjectDialog
         isOpen={showNewProjectDialog}
         onClose={() => setShowNewProjectDialog(false)}

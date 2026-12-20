@@ -37,6 +37,14 @@ import {
   getEditorCommandsVersion,
   type EditorCommandId,
 } from '../../lib/editorCommands';
+import {
+  SERIALFLOW_FORUM,
+  SERIALFLOW_REPO,
+  SERIALFLOW_SITE,
+  UPSTREAM_VELXIO_REPO,
+  buildIdeLandingUrl,
+  mapLocaleToSerialFlow,
+} from '../../lib/serialflowConfig';
 import './EditorMenuBar.css';
 
 type Item =
@@ -60,16 +68,7 @@ type Item =
   | { kind: 'link'; href: string; label: string }
   | { kind: 'separator' };
 
-// Same links the desktop app's Help menu opens (pro/desktop menu.rs) — the
-// web editor mirrors that structure so both feel like one product. They
-// replace the marketing nav this header no longer shows, opening in a new
-// tab so the editor (and any unsaved work) stays put.
-const GITHUB_URL = 'https://github.com/davidmonterocrespo24/velxio';
-const DISCORD_URL = 'https://discord.gg/3mARjJrh4E';
-// In the OSS build the marketing pages live on velxio.dev, not in this app
-// (the overlay registers them only in pro builds) — link absolute, exactly
-// like the desktop app's Help menu does.
-const SITE = import.meta.env.VITE_PRO_BUILD ? '' : 'https://velxio.dev';
+const GITHUB_URL = SERIALFLOW_REPO;
 
 export const EditorMenuBar: React.FC = () => {
   const { t } = useTranslation();
@@ -197,25 +196,17 @@ export const EditorMenuBar: React.FC = () => {
     },
   ];
 
+  const sfLocale = mapLocaleToSerialFlow(currentLocale);
   const helpItems: Item[] = [
-    // Only present once a post has been delivered — the announcement is a
-    // toast now, and this is how it stays reachable after it retires.
-    {
-      kind: 'command',
-      id: 'help.whatsNew',
-      label: t('news.kicker', "What's new"),
-      optional: true,
-    },
-    { kind: 'link', href: `${SITE}/docs`, label: t('header.nav.documentation', 'Documentation') },
-    { kind: 'link', href: '/examples', label: t('header.nav.examples', 'Examples') },
-    { kind: 'link', href: `${SITE}/pricing`, label: t('header.nav.pricing', 'Pricing') },
+    { kind: 'link', href: '/examples', label: t('header.nav.examples', 'AVR Examples') },
+    { kind: 'link', href: buildIdeLandingUrl(currentLocale, 'help_menu'), label: 'SerialFlow IDE (Android)' },
+    { kind: 'link', href: `${SERIALFLOW_SITE}/${sfLocale}/guides/?product=ide`, label: 'Hardware Tutorials' },
     { kind: 'separator' },
-    { kind: 'link', href: SITE || '/', label: t('editor.menu.home', 'Velxio Home') },
-    { kind: 'link', href: `${SITE}/blog/`, label: t('header.nav.blog', 'Blog') },
-    { kind: 'link', href: `${SITE}/about`, label: t('editor.menu.about', 'About Velxio') },
+    { kind: 'link', href: `${SERIALFLOW_SITE}/${sfLocale}/`, label: 'SerialFlow Home' },
+    { kind: 'link', href: SERIALFLOW_FORUM, label: 'SerialFlow Community' },
     { kind: 'separator' },
-    { kind: 'link', href: DISCORD_URL, label: t('editor.menu.discord', 'Discord Community') },
-    { kind: 'link', href: GITHUB_URL, label: t('editor.menu.github', 'GitHub Repository') },
+    { kind: 'link', href: GITHUB_URL, label: 'Source Code (AGPLv3)' },
+    { kind: 'link', href: UPSTREAM_VELXIO_REPO, label: 'Based on Velxio (AGPLv3)' },
   ];
 
   // Undo/redo render specially above (live canvas history state); the rest

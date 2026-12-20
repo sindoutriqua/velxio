@@ -9,10 +9,11 @@
  *     opens in the editor from its URL; only the lists leave it out.
  */
 import type { ExampleProject } from '../data/examples';
+import { isAllowedAvrExample } from './serialflowConfig';
 
 type GalleryExampleFilter = (examples: ExampleProject[]) => ExampleProject[];
 
-let _impl: GalleryExampleFilter | null = null;
+let _impl: GalleryExampleFilter | null = (examples) => examples.filter(isAllowedAvrExample);
 
 /** Installed by the pro overlay (mountPro). Pass null to clear (hot reload). */
 export function installGalleryExampleFilter(impl: GalleryExampleFilter | null): void {

@@ -1,13 +1,13 @@
 {
-  "name": "Velxio — Circuit & Arduino Simulator",
-  "short_name": "Velxio",
-  "description": "Online circuit and Arduino simulator. ESP32, RP2040, Pi Pico, ATtiny85, SPICE analog simulation, 100+ components. Free and open source.",
+  "name": "SerialFlow AVR Simulator",
+  "short_name": "SerialFlow Sim",
+  "description": "Free online Arduino Uno, Nano, and Mega 2560 AVR simulator powered by open-source Velxio (AGPLv3).",
   "start_url": "/editor",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0d0d0f",
-  "theme_color": "#007acc",
+  "background_color": "#14151f",
+  "theme_color": "#DA291C",
   "categories": ["developer", "education", "productivity"],
   "lang": "en",
   "icons": [
@@ -38,14 +38,6 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/og-image.svg",
-      "sizes": "1200x630",
-      "type": "image/svg+xml",
-      "label": "Velxio Arduino Emulator"
     }
   ]
 }

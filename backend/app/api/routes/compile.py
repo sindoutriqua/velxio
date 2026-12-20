@@ -34,6 +34,52 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 arduino_cli = ArduinoCLIService()
 
+# ── AVR-only public deployment guardrails ───────────────────────────────────
+_AVR_ONLY = os.environ.get("VELXIO_AVR_ONLY", "1").strip().lower() not in ("0", "false", "no")
+_ALLOWED_AVR_FQBN_BASES = frozenset({
+    "arduino:avr:uno",
+    "arduino:avr:nano",
+    "arduino:avr:mega",
+})
+_SAFE_FQBN_RE = re.compile(r"^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+(:[A-Za-z0-9_.,=-]+)?$")
+_MAX_SKETCH_FILES = 30
+_MAX_SKETCH_BYTES = 256 * 1024
+
+
+def _validate_avr_request(request: "CompileRequest", files: list[dict[str, str]] | None = None) -> None:
+    """Enforce AVR-only board whitelist and payload limits on public deployments."""
+    if not _AVR_ONLY:
+        return
+    fqbn = (request.board_fqbn or "").strip()
+    if not fqbn or len(fqbn) > 128 or not _SAFE_FQBN_RE.fullmatch(fqbn):
+        raise HTTPException(status_code=400, detail=f"Invalid board FQBN: {fqbn!r}")
+    base = ":".join(fqbn.split(":")[:3])
+    if base not in _ALLOWED_AVR_FQBN_BASES:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Board {base!r} is not enabled on sim.serialflow.io (AVR Uno/Nano/Mega only). "
+                "Use SerialFlow IDE on Android for offline ESP32, RP2040, UNO R4, and nRF52 compilation."
+            ),
+        )
+    if request.language and request.language != "arduino":
+        raise HTTPException(
+            status_code=400,
+            detail="Only Arduino C++ sketches are supported on sim.serialflow.io.",
+        )
+    if files is not None:
+        if len(files) > _MAX_SKETCH_FILES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Too many files ({len(files)} > {_MAX_SKETCH_FILES}).",
+            )
+        total_bytes = sum(len(f["content"].encode("utf-8")) for f in files)
+        if total_bytes > _MAX_SKETCH_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Sketch exceeds maximum allowed size ({_MAX_SKETCH_BYTES // 1024} KB).",
+            )
+
 # ── Async compile job registry ───────────────────────────────────────────────
 # In-process job dict for /compile/start + /compile/status/{job_id}. Cold ESP-IDF
 # builds can take 5-7 minutes — far longer than Cloudflare's 100s edge timeout
@@ -1367,6 +1413,7 @@ async def compile_sketch(
     Auto-installs the required board core if not present.
     """
     files = _resolve_files(request)
+    _validate_avr_request(request, files)
     request = _with_hardware_decided(request)
     started = time.monotonic()
 
@@ -1519,6 +1566,7 @@ async def compile_start(
     failure mode.
     """
     files = _resolve_files(request)
+    _validate_avr_request(request, files)
     request = _with_hardware_decided(request)
     _purge_expired_jobs()
 
@@ -1706,6 +1754,7 @@ async def setup_status():
 
 @router.post("/ensure-core")
 async def ensure_core(request: CompileRequest):
+    _validate_avr_request(request)
     fqbn = request.board_fqbn
     result = await arduino_cli.ensure_core_for_board(fqbn)
     return result
