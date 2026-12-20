@@ -5,6 +5,7 @@
  */
 
 import { circuitExamples } from './examples-circuits';
+import { serialflowExamples } from './examples-serialflow';
 import { analogExamples } from './examples-analog';
 import { analogProjectExamples } from './examples-analog-projects';
 import { digitalExamples } from './examples-digital';
@@ -12946,6 +12947,7 @@ except KeyboardInterrupt:
 // all arrays exist so the export is a single immutable value — safe from
 // tree-shaking quirks.
 export const exampleProjects: ExampleProject[] = [
+  ...serialflowExamples,
   ...legacyExamples,
   ...circuitExamples,
   ...analogExamples,

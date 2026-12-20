@@ -41,6 +41,7 @@ const EXAMPLE_TO_IDE_TEMPLATE: Record<string, string> = {
   'nano-blink': 'blink',
   'mega-blink': 'blink',
   'uno-blink-serial': 'uno-blink-serial',
+  'uno-plotter-sine': 'plotter-sine',
   'serial-hello': 'serial-hello',
   'serial-monitor': 'serial-hello',
   'button-led': 'button-input',

@@ -46,6 +46,7 @@ import {
 } from '../utils/exampleFacts';
 import { exampleName, exampleSeoDescription, exampleSeoTitle } from '../utils/exampleSeo';
 import { exampleThumbUrl } from '../utils/exampleThumbUrl';
+import { getBenchGuideForExample } from '../data/avrBenchNotes';
 import { useSEO } from '../utils/useSEO';
 import './ExampleDetailPage.css';
 
@@ -193,7 +194,10 @@ const Detail: React.FC<{ example: ExampleProject }> = ({ example }) => {
   const boardPages = kinds.map(boardPageFor).filter((p): p is NonNullable<typeof p> => p !== null);
 
   const name = exampleName(example);
-  const jsonLd = [
+  const primaryBoardKind = example.boards?.[0]?.boardKind ?? example.boardType ?? 'arduino-uno';
+  const benchGuide = getBenchGuideForExample(example.id, primaryBoardKind);
+
+  const jsonLd: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
@@ -204,7 +208,12 @@ const Detail: React.FC<{ example: ExampleProject }> = ({ example }) => {
       educationalLevel: example.difficulty,
       learningResourceType: 'Simulation',
       inLanguage: 'en',
-      provider: { '@type': 'Organization', name: 'Velxio', url: `${DOMAIN}/` },
+      provider: {
+        '@type': 'Organization',
+        '@id': 'https://serialflow.io/#organization',
+        name: 'SerialFlow IO',
+        url: 'https://serialflow.io/',
+      },
       ...(board ? { about: { '@type': 'Thing', name: board } } : {}),
     },
     {
@@ -217,6 +226,20 @@ const Detail: React.FC<{ example: ExampleProject }> = ({ example }) => {
       ],
     },
   ];
+  if (benchGuide.faqs.length > 0) {
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: benchGuide.faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    });
+  }
 
   // The first thing on the page and its largest picture: asked for at once.
   const picture = (
@@ -363,6 +386,65 @@ const Detail: React.FC<{ example: ExampleProject }> = ({ example }) => {
               <p className="exd-note">{t('examples.detail.librariesNote')}</p>
             </section>
           )}
+
+          <section className="exd-section exd-bench">
+            <div className="exd-bench-kicker">
+              <span className="exd-bench-dot" aria-hidden="true" />
+              <span>REAL HARDWARE BENCH NOTES · SERIALFLOW LAB</span>
+            </div>
+            <h2>Simulation vs. Physical Hardware</h2>
+            <p className="exd-bench-summary">{benchGuide.summary}</p>
+
+            <div className="exd-bench-grid">
+              <div className="exd-bench-card">
+                <h3>What changes on a real board</h3>
+                <ul className="exd-bench-list">
+                  {benchGuide.hardwareDiffs.map((point, idx) => (
+                    <li key={idx}>{point}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="exd-bench-card">
+                <h3>Android USB OTG &amp; flashing notes</h3>
+                <ul className="exd-bench-list">
+                  {benchGuide.flashNotes.map((point, idx) => (
+                    <li key={idx}>{point}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {benchGuide.faqs.length > 0 && (
+              <div className="exd-faq">
+                <h3>Hardware Troubleshooting FAQ</h3>
+                <dl className="exd-faq-list">
+                  {benchGuide.faqs.map((item, idx) => (
+                    <div key={idx} className="exd-faq-item">
+                      <dt>{item.q}</dt>
+                      <dd>{item.a}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            {benchGuide.links.length > 0 && (
+              <div className="exd-bench-links">
+                {benchGuide.links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="exd-bench-link"
+                  >
+                    {link.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
 
           {related.length > 0 && (
             <section className="exd-section">
