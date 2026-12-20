@@ -427,7 +427,7 @@ export async function exportToWokwiZip(
   zip.file('diagram.json', JSON.stringify(diagram, null, 2));
   zip.file(
     'wokwi-project.txt',
-    `Exported from Velxio\n\nSimulate this project on https://velxio.dev\n`,
+    `Exported from SerialFlow AVR Simulator\n\nSimulate this project on https://sim.serialflow.io\n`,
   );
   if (libraries.length > 0) {
     zip.file(
